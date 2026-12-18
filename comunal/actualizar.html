@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actualizar Solicitud Digital V1</title><style>body{font:16px system-ui,sans-serif;background:#f8f5f7;color:#302733;margin:0;padding:28px}main{max-width:440px;margin:6vh auto;padding:28px;border:1px solid #eadde4;background:#fff;border-radius:16px}img{max-width:150px;max-height:90px;object-fit:contain}h1{font-size:24px}button{color:white;background:#AA216B;border:0;padding:14px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;width:100%}button:disabled{opacity:.55}#estado{font-size:14px;min-height:36px}a{color:#AA216B}</style></head><body><main><img src="./assets/logo-comunal.jpg" alt="Caminando Juntos Comunal"><h1>Actualizar Solicitud Digital</h1><p><strong>Caminando Juntos Comunal</strong></p><p>Antes de continuar, guarda cualquier solicitud abierta en otra pestaña. Esta actualización conserva tus datos y folios locales.</p><button id="activar">Activar actualización</button><p id="estado" role="status">Conexión a Internet necesaria.</p><a href="./index.html?v=v1.0.4">Regresar a la solicitud</a></main><script>
+const target='v1.0.4', estado=document.getElementById('estado'), btn=document.getElementById('activar');
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function version(w){if(!w)return '';return new Promise(resolve=>{const ch=new MessageChannel(),t=setTimeout(()=>{ch.port1.close();resolve('')},300);ch.port1.onmessage=e=>{clearTimeout(t);ch.port1.close();resolve(e.data)};try{w.postMessage({tipo:'version'},[ch.port2])}catch{clearTimeout(t);resolve('')}})}
+btn.addEventListener('click',async()=>{btn.disabled=true;try{
+ if(!('serviceWorker'in navigator)){location.replace('./index.html?v='+target);return}
+ estado.textContent='Verificando archivos de la actualización…';
+ const r=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await r.update();
+ for(let i=0;i<100;i++){
+   if(await version(r.active)===target && r.active.state==='activated'){estado.textContent='Actualización lista. Abriendo solicitud…';location.replace('./index.html?v='+target);return}
+   if(await version(r.waiting)===target){estado.textContent='Activando nueva versión…';r.waiting.postMessage({tipo:'activar'})}
+   await espera(250);
+ }
+ throw new Error('No se pudo activar. Confirma que todos los archivos nuevos se hayan reemplazado en el servidor e intenta otra vez.');
+ }catch(e){estado.textContent=e.message;btn.disabled=false}})
+</script></body></html>

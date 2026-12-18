@@ -1,0 +1,2 @@
+# Solicitud Digital Multimarca V1 (GitHub Pages)
+Publicación estática con las cuatro marcas. Cada index de marca integra su código y estilos. Subir todos los archivos directamente a la raíz del repositorio. GitHub no ejecuta PHP; la consulta y el envío externo están deshabilitados. Para MI y Comunal se genera el Word protegido con la contraseña de la copia GitHub DemoV1. No usar datos reales en esta copia pública. La copia de cPanel no cambia.
